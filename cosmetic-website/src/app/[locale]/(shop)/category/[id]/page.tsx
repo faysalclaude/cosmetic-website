@@ -5,6 +5,7 @@ import { routing } from "@/i18n/routing";
 import { getCategories } from "@/lib/data/categories";
 import { getProducts } from "@/lib/data/products";
 import { loc } from "@/lib/utils";
+import { setRequestLocale } from "next-intl/server";
 import ProductListView from "@/components/product/ProductListView";
 
 export const revalidate = 60;
@@ -46,7 +47,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function CategoryPage({ params }: { params: Params }) {
-  const { id } = await params;
+    const { locale, id } = await params;
+  setRequestLocale(locale);
   const [categories, products] = await Promise.all([getCategories(), getProducts()]);
   if (!categories.some((c) => c.id === id)) notFound();
 

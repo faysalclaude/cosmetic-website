@@ -4,6 +4,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
+import { setRequestLocale } from "next-intl/server";
 
 const notoSansKr = Noto_Sans_KR({
   subsets: ["latin"],
@@ -43,6 +44,8 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
 
   return (
     <html lang={locale} className={`${notoSansKr.variable} ${cormorant.variable}`}>

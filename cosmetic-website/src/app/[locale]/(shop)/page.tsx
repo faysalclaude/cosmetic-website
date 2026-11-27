@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import HeroSlider from "@/components/home/HeroSlider";
 import CategoryStrip from "@/components/home/CategoryStrip";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
@@ -32,7 +32,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function HomePage() {
+export default async function HomePage({ params }: { params: Params }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const [products, categories, posts] = await Promise.all([
     getProducts(),
     getCategories(),

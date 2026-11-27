@@ -4,6 +4,7 @@ import { routing } from "@/i18n/routing";
 import { getProductBySlug, getProducts } from "@/lib/data/products";
 import { siteConfig } from "@/lib/site";
 import { loc } from "@/lib/utils";
+import { setRequestLocale } from "next-intl/server";
 import ProductDetailView from "@/components/product/ProductDetailView";
 
 export const revalidate = 60;
@@ -23,6 +24,7 @@ export async function generateMetadata({
   params: Params;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
+    setRequestLocale(locale);
   const product = await getProductBySlug(slug);
   if (!product) return {};
 
