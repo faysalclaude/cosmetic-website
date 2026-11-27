@@ -81,17 +81,18 @@ export default function Footer() {
       <div className="border-t border-gold-line/40">
         <div className="container-page space-y-1 py-6 text-xs text-muted">
           <p>
-            {t("company")}: {b.company} | {t("ceo")}: {b.ceo} | {t("bizNo")}:{" "}
+            {t("company")}: BELLA MARU | {t("ceo")}: {b.ceo} | {t("bizNo")}:{" "}
             {b.bizNo} | {t("ecommerceNo")}: {b.ecommerceNo}
           </p>
           <p>
-            {t("address")}: {b.address} | {t("tel")}: {b.tel} | {t("email")}:{" "}
-            {b.email}
+            {t("address")}: Faymina House | {t("tel")}: +8201048383533 | {t("email")}:{" "}
+            faysalahmetushan@gmail.com
           </p>
           <p>{t("demoNote")}</p>
           <p>
             © {new Date().getFullYear()} {siteConfig.logoText}. {t("rights")}
           </p>
+          <p>Build by Faymina Group | Md Faysal Ahmed Bhuiyan</p>
         </div>
       </div>
     </footer>
