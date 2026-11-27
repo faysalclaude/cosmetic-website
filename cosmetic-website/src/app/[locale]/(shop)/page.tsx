@@ -3,7 +3,6 @@ import { getTranslations } from "next-intl/server";
 import HeroSlider from "@/components/home/HeroSlider";
 import CategoryStrip from "@/components/home/CategoryStrip";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
-import HomeShowcase from "@/components/showcase/HomeShowcase";
 import WhereToBuy from "@/components/home/WhereToBuy";
 import BlogPreview from "@/components/home/BlogPreview";
 import { getCategories } from "@/lib/data/categories";
@@ -39,7 +38,6 @@ export default async function HomePage() {
     getCategories(),
     getPublishedPosts(3),
   ]);
-  const withShowcase = products.find((p) => p.showcase);
 
   const counts: Record<string, number> = {};
   for (const p of products) counts[p.category] = (counts[p.category] ?? 0) + 1;
@@ -49,21 +47,6 @@ export default async function HomePage() {
       <HeroSlider products={products} />
       <CategoryStrip categories={categories} counts={counts} />
       <FeaturedProducts products={products} />
-      <HomeShowcase
-        showcase={
-          withShowcase?.showcase
-            ? {
-                name: withShowcase.name,
-                imageUrl: withShowcase.showcase.imageUrl,
-                palette: {
-                  accent: withShowcase.showcase.accent,
-                  soft: withShowcase.showcase.soft,
-                  deep: withShowcase.showcase.deep,
-                },
-              }
-            : undefined
-        }
-      />
       <WhereToBuy />
       <BlogPreview posts={posts} />
     </>

@@ -45,7 +45,7 @@ export default function ContactForm() {
         <p className="mt-2 text-sm text-muted">{t("thanksText")}</p>
         <button
           onClick={() => setDone(false)}
-          className="mt-6 rounded-full border border-ink px-6 py-2.5 text-sm font-semibold hover:bg-ink hover:text-white"
+          className="mt-6 rounded-full border border-brand px-6 py-2.5 text-sm font-semibold text-brand hover:bg-brand hover:text-white"
         >
           {t("sendAnother")}
         </button>
@@ -57,7 +57,7 @@ export default function ContactForm() {
   const errorText = error ? (t.has(errorKey) ? t(errorKey) : t("errors.generic")) : null;
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5 rounded-3xl border border-line bg-white p-6 md:p-8">
+    <form onSubmit={onSubmit} className="space-y-5 rounded-3xl border border-line bg-cream p-6 md:p-8">
       <div className="grid gap-5 md:grid-cols-2">
         <label className="block text-sm font-medium">
           {t("name")}

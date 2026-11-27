@@ -107,12 +107,12 @@ export default function ProductDetailView({ product, related }: Props) {
             >
               {loc(product.area, locale)}
             </Link>
-            <h1 className="mt-4 text-3xl leading-tight font-bold tracking-tight md:text-4xl">
+            <h1 className="mt-4 text-[clamp(2rem,4.5vw,3rem)] leading-tight">
               {name}
             </h1>
 
             <div className="mt-5 flex items-baseline gap-3">
-              <span className="text-3xl font-bold text-brand">
+              <span className="font-display text-4xl font-semibold text-brand-dark">
                 {formatKRW(product.price, locale)}
               </span>
               {product.compareAt && (
@@ -232,7 +232,7 @@ export default function ProductDetailView({ product, related }: Props) {
                   soft: product.showcase.soft,
                   deep: product.showcase.deep,
                 }
-              : { accent: product.accent, soft: product.tint, deep: "#4a0a25" }
+              : { accent: "#566e5a", soft: "#eef0e6", deep: "#2f4034" }
           }
           imageUrl={product.showcase?.imageUrl}
           name={name}
@@ -246,7 +246,7 @@ export default function ProductDetailView({ product, related }: Props) {
           <h2 className="mb-10 text-center text-2xl font-bold md:text-3xl">
             {t("related")}
           </h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

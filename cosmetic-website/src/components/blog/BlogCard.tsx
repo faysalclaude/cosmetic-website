@@ -12,7 +12,7 @@ export default function BlogCard({ post }: { post: BlogPost }) {
 
   return (
     <Link href={`/blog/${post.slug}`} className="group block">
-      <div className="relative aspect-[3/2] overflow-hidden rounded-2xl bg-gradient-to-br from-brand-soft to-cream">
+      <div className="relative aspect-[3/2] overflow-hidden rounded-3xl bg-gradient-to-br from-brand-soft to-sand">
         {post.coverUrl && (
           <Image
             src={post.coverUrl}
@@ -23,7 +23,7 @@ export default function BlogCard({ post }: { post: BlogPost }) {
           />
         )}
       </div>
-      {category && <p className="mt-4 text-xs font-semibold text-brand">{category}</p>}
+      {category && <p className="mt-4 text-[0.7rem] font-semibold tracking-[0.2em] text-gold uppercase">{category}</p>}
       <h3 className="mt-1 text-lg font-semibold group-hover:text-brand">{title}</h3>
       <p className="mt-1 line-clamp-2 text-sm text-muted">{loc(post.excerpt, locale)}</p>
       {post.publishedAt && (

@@ -27,8 +27,8 @@ const empty: ProductFormValues = {
   price: "",
   compareAt: "",
   stock: "100",
-  tint: "#fcf0f4",
-  accent: "#e81c68",
+  tint: "#eef0e6",
+  accent: "#566e5a",
   isNew: false,
   isActive: true,
   sortOrder: "10",
@@ -171,13 +171,13 @@ export default function ProductForm({ categories, initial, id }: Props) {
             }}
           />
         </Label>
-        <Label text="Hero title (Korean)" hint="Big title in the home slider, e.g. 젠틀 클렌저">
+        <Label text="Hero title (Korean)" hint="Big title in the home slider. Leave empty to use the product name.">
           <input name="heroTagKo" defaultValue={v.heroTagKo} className={inputClass} />
         </Label>
         <Label text="Hero title (English)">
           <input name="heroTagEn" defaultValue={v.heroTagEn} className={inputClass} />
         </Label>
-        <Label text="Area (Korean)" hint="Small label on the card, e.g. 얼굴">
+        <Label text="Area (Korean)" hint="Small gold label above the name, e.g. 얼굴">
           <input name="areaKo" defaultValue={v.areaKo} className={inputClass} />
         </Label>
         <Label text="Area (English)" hint="e.g. Face, Eyes">

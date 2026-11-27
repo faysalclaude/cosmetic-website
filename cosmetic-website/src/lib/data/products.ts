@@ -69,7 +69,7 @@ function mapRow(r: Row): Product {
             imageUrl: sc.image_url,
             accent: sc.accent ?? r.accent,
             soft: sc.soft ?? r.tint,
-            deep: sc.deep ?? "#4a0a25",
+            deep: sc.deep ?? "#2f4034",
           }
         : undefined,
   };

@@ -14,6 +14,7 @@ export async function getAdminSitePages(): Promise<AdminSitePage[]> {
   const { data, error } = await createAdminClient()
     .from("site_pages")
     .select("slug, title_ko, title_en, content_ko, content_en, updated_at")
+    .neq("slug", "announcement") // has its own admin page
     .order("slug", { ascending: true });
 
   if (error) throw new Error(error.message.slice(0, 200));

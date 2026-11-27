@@ -85,7 +85,7 @@ export default function ProductListView({ products, categories, activeCategory }
   const filterPanel = (
     <div className="space-y-8">
       <div>
-        <h2 className="mb-4 font-semibold">{t("category")}</h2>
+        <h2 className="mb-4 text-xl">{t("category")}</h2>
         <ul className="space-y-1">
           <li>
             <Link href="/product-list" className={itemClass(!activeCategory)}>
@@ -105,7 +105,7 @@ export default function ProductListView({ products, categories, activeCategory }
       </div>
 
       <div>
-        <h2 className="mb-4 font-semibold">{t("priceRange")}</h2>
+        <h2 className="mb-4 text-xl">{t("priceRange")}</h2>
         <div className="flex gap-2">
           <input
             inputMode="numeric"
@@ -124,7 +124,7 @@ export default function ProductListView({ products, categories, activeCategory }
         </div>
         <button
           onClick={applyPrice}
-          className="mt-3 w-full rounded-full border border-ink py-2.5 text-sm font-semibold transition-colors hover:bg-ink hover:text-white"
+          className="mt-3 w-full rounded-full border border-brand py-2.5 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
         >
           {t("apply")}
         </button>
@@ -158,7 +158,7 @@ export default function ProductListView({ products, categories, activeCategory }
 
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{heading}</h1>
+          <h1 className="text-[clamp(2rem,4.5vw,3rem)]">{heading}</h1>
           {intro && <p className="mt-2 max-w-2xl text-sm text-muted">{intro}</p>}
           <p className="mt-1 text-sm text-muted">{t("results", { count: visible.length })}</p>
         </div>
@@ -199,9 +199,9 @@ export default function ProductListView({ products, categories, activeCategory }
         </div>
       )}
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[16rem_1fr]">
         <aside className={`${showFilters ? "block" : "hidden"} lg:block`}>
-          <div className="rounded-3xl border border-line bg-white p-6 lg:sticky lg:top-24">
+          <div className="rounded-3xl border border-line bg-cream p-6 lg:sticky lg:top-24">
             {filterPanel}
           </div>
         </aside>
@@ -218,7 +218,7 @@ export default function ProductListView({ products, categories, activeCategory }
               </button>
             </div>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
               {visible.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}

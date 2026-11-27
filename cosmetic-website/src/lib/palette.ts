@@ -1,9 +1,9 @@
 export type Palette = { accent: string; soft: string; deep: string };
 
 export const defaultPalette: Palette = {
-  accent: "#e81c68",
-  soft: "#fcf0f4",
-  deep: "#4a0a25",
+  accent: "#566e5a",
+  soft: "#eef0e6",
+  deep: "#2f4034",
 };
 
 type RGB = [number, number, number];

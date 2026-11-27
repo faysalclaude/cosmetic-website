@@ -13,7 +13,7 @@ export default function LanguageSwitcher() {
   return (
     <button
       onClick={() => router.replace(pathname, { locale: switchTo })}
-      className="rounded-full border px-4 py-1 text-sm font-medium hover:bg-black hover:text-white"
+      className="rounded-full border border-gold-line/70 px-4 py-1 text-sm font-medium text-brand-dark transition-colors hover:bg-brand-dark hover:text-white"
     >
       {switchTo === "en" ? "English" : "한국어"}
     </button>

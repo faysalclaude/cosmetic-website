@@ -47,7 +47,7 @@ export default async function BlogPage() {
       {posts.length === 0 ? (
         <p className="mt-16 rounded-3xl bg-cream py-20 text-center text-muted">{t("empty")}</p>
       ) : (
-        <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-3">
           {posts.map((post) => (
             <BlogCard key={post.slug} post={post} />
           ))}

@@ -21,22 +21,25 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="mt-20 bg-ink text-white">
+    <footer className="mt-20 bg-sand text-ink">
       <div className="container-page grid gap-10 py-14 md:grid-cols-4">
         <div className="md:col-span-1">
+          <p className="font-logo mb-5 text-3xl font-medium tracking-[0.14em] text-brand-dark">
+            {siteConfig.logoText}
+          </p>
           <h3 className="mb-3 text-sm font-semibold tracking-wide uppercase">
             {t("connected")}
           </h3>
-          <p className="mb-4 text-sm text-white/70">{t("subscribeText")}</p>
+          <p className="mb-4 text-sm text-muted">{t("subscribeText")}</p>
           <NewsletterForm />
         </div>
 
         <div>
           <h3 className="mb-3 text-sm font-semibold uppercase">{t("help")}</h3>
-          <ul className="space-y-2 text-sm text-white/70">
+          <ul className="space-y-2 text-sm text-muted">
             {help.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="hover:text-white">
+                <Link href={l.href} className="hover:text-brand-dark">
                   {l.label}
                 </Link>
               </li>
@@ -46,10 +49,10 @@ export default function Footer() {
 
         <div>
           <h3 className="mb-3 text-sm font-semibold uppercase">{t("shop")}</h3>
-          <ul className="space-y-2 text-sm text-white/70">
+          <ul className="space-y-2 text-sm text-muted">
             {shop.map((l) => (
               <li key={l.label}>
-                <Link href={l.href} className="hover:text-white">
+                <Link href={l.href} className="hover:text-brand-dark">
                   {l.label}
                 </Link>
               </li>
@@ -66,7 +69,7 @@ export default function Footer() {
               <a
                 key={s}
                 href="#"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 text-xs hover:bg-brand"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-gold-line text-xs text-brand-dark hover:bg-brand hover:text-white"
               >
                 {s}
               </a>
@@ -75,8 +78,8 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/10">
-        <div className="container-page space-y-1 py-6 text-xs text-white/50">
+      <div className="border-t border-gold-line/40">
+        <div className="container-page space-y-1 py-6 text-xs text-muted">
           <p>
             {t("company")}: {b.company} | {t("ceo")}: {b.ceo} | {t("bizNo")}:{" "}
             {b.bizNo} | {t("ecommerceNo")}: {b.ecommerceNo}

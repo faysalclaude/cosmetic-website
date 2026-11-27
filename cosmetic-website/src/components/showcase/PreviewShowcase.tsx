@@ -26,7 +26,7 @@ export default function PreviewShowcase(props: Props) {
   }, [progress]);
 
   return (
-    <div className="h-[560px] overflow-hidden rounded-3xl border border-line">
+    <div className="h-[35rem] overflow-hidden rounded-3xl border border-line">
       <ShowcaseStage progress={progress} {...props} />
     </div>
   );

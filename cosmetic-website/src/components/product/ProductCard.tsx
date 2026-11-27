@@ -20,65 +20,72 @@ export default function ProductCard({ product }: { product: Product }) {
   const toggleWish = useWishlistStore((s) => s.toggle);
 
   const name = loc(product.name, locale);
+  const area = loc(product.area, locale);
+  const summary = loc(product.summary, locale);
   const discount = product.compareAt
     ? Math.round((1 - product.price / product.compareAt) * 100)
     : 0;
   const isWished = mounted && wished;
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white transition-shadow duration-300 hover:shadow-xl">
-      <div className="relative overflow-hidden">
-        <Link href={`/product/${product.slug}`} className="block">
+    <article className="group flex h-full flex-col rounded-3xl border border-line/70 bg-cream p-4 transition-shadow duration-300 hover:shadow-[0_18px_40px_-22px_rgba(58,77,63,0.35)] sm:p-5">
+      <div className="relative overflow-hidden rounded-2xl">
+        <Link href={`/product/${product.slug}`} className="block" aria-label={name}>
           <ProductVisual
-            tint={product.tint}
-            accent={product.accent}
             label={name}
-            className="aspect-square w-full transition-transform duration-500 group-hover:scale-105"
+            className="aspect-[4/5] w-full transition-transform duration-500 group-hover:scale-105"
             src={product.images[0]}
           />
         </Link>
 
-        <div className="absolute top-3 left-3 flex flex-col items-start gap-1">
-          {discount > 0 && (
-            <span className="rounded-full bg-brand px-3 py-1 text-xs font-bold text-white">
-              -{discount}%
-            </span>
-          )}
-          {product.isNew && (
-            <span className="rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white">
-              {t("new")}
-            </span>
-          )}
-        </div>
+        {/* round badge, like the reference: discount first, otherwise NEW */}
+        {(discount > 0 || product.isNew) && (
+          <span className="absolute top-3 right-3 flex h-14 w-14 flex-col items-center justify-center rounded-full bg-brand-soft/95 text-center leading-tight text-brand-dark shadow-sm">
+            {discount > 0 ? (
+              <>
+                <span className="font-display text-lg font-semibold">-{discount}%</span>
+                <span className="text-[0.55rem] tracking-wide uppercase">OFF</span>
+              </>
+            ) : (
+              <span className="text-[0.7rem] font-semibold tracking-wider">{t("new")}</span>
+            )}
+          </span>
+        )}
 
         <button
           onClick={() => toggleWish(product.id)}
           aria-label={tp("wishlist")}
           aria-pressed={isWished}
-          className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow transition-transform hover:scale-110"
+          className="absolute top-3 left-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-sm transition-transform hover:scale-110"
         >
           <Heart
-            size={18}
+            size={17}
             className={isWished ? "text-brand" : "text-ink"}
             fill={isWished ? "currentColor" : "none"}
           />
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col items-center px-1 pt-5 text-center">
         <Link
           href={`/category/${product.category}`}
-          className="mb-2 w-fit rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand hover:bg-brand hover:text-white"
+          className="text-[0.7rem] font-semibold tracking-[0.2em] text-gold uppercase hover:text-brand-dark"
         >
-          {loc(product.area, locale)}
+          {area}
         </Link>
         <Link href={`/product/${product.slug}`}>
-          <h3 className="line-clamp-2 min-h-[3rem] font-semibold group-hover:text-brand">
+          <h3 className="font-display mt-2 line-clamp-2 text-2xl text-brand-dark transition-colors group-hover:text-brand">
             {name}
           </h3>
         </Link>
-        <div className="mt-3 flex items-baseline gap-2">
-          <span className="text-lg font-bold text-brand">
+        {summary && (
+          <p className="mt-2 line-clamp-2 min-h-[2.75rem] text-sm leading-relaxed text-muted">
+            {summary}
+          </p>
+        )}
+
+        <div className="mt-4 flex items-baseline gap-2">
+          <span className="text-lg font-semibold text-brand-dark">
             {formatKRW(product.price, locale)}
           </span>
           {product.compareAt && (
@@ -87,13 +94,16 @@ export default function ProductCard({ product }: { product: Product }) {
             </span>
           )}
         </div>
-        <button
-          onClick={() => add(product)}
-          className="mt-4 flex items-center justify-center gap-2 rounded-full bg-brand py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
-        >
-          <ShoppingBag size={16} />
-          {t("addToCart")}
-        </button>
+
+        <div className="mt-auto w-full pt-5">
+          <button
+            onClick={() => add(product)}
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-brand bg-brand px-4 py-3 text-sm font-medium text-white transition-colors hover:border-brand-dark hover:bg-brand-dark"
+          >
+            <ShoppingBag size={16} />
+            {t("addToCart")}
+          </button>
+        </div>
       </div>
     </article>
   );

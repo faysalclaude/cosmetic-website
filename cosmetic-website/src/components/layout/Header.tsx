@@ -10,7 +10,8 @@ import { useMounted } from "@/lib/use-mounted";
 import { siteConfig } from "@/lib/site";
 import UserMenu from "@/components/auth/UserMenu";
 
-const logoClass = "font-serif font-semibold text-brand-dark";
+const navLink =
+  "text-sm font-medium text-ink transition-colors hover:text-brand";
 
 export default function Header() {
   const t = useTranslations();
@@ -19,6 +20,7 @@ export default function Header() {
   const count = useCartStore(selectCount);
   const openCart = useCartStore((s) => s.open);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
 
   function onSearch(e: React.FormEvent) {
@@ -26,6 +28,7 @@ export default function Header() {
     const q = query.trim();
     if (!q) return;
     setMenuOpen(false);
+    setSearchOpen(false);
     router.push(`/product-list?q=${encodeURIComponent(q)}`);
   }
 
@@ -36,7 +39,8 @@ export default function Header() {
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t("Header.searchPlaceholder")}
         aria-label={t("Header.search")}
-        className="w-full rounded-full border border-transparent bg-cream py-2.5 pr-11 pl-5 text-sm outline-none transition-colors focus:border-brand focus:bg-white"
+        autoFocus={searchOpen}
+        className="w-full rounded-full border border-line bg-white py-2.5 pr-11 pl-5 text-sm outline-none transition-colors focus:border-brand"
       />
       <button
         type="submit"
@@ -49,86 +53,81 @@ export default function Header() {
   );
 
   return (
-    <>
-      {/* desktop: large centred logo row */}
-      <div className="hidden border-b border-line bg-white md:block">
-        <div className="container-page flex h-24 items-center justify-between">
-          <div className="flex w-40 gap-2">
-            {["IG", "FB", "YT"].map((s) => (
-              <a
-                key={s}
-                href="#"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-[11px] text-muted hover:border-brand hover:text-brand"
-              >
-                {s}
-              </a>
-            ))}
-          </div>
-          <Link
-            href="/"
-            className={`${logoClass} text-4xl tracking-[0.4em] lg:text-5xl`}
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-cream/95 backdrop-blur">
+      <div className="container-page grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-4 md:h-20">
+        {/* left: menu */}
+        <nav className="flex items-center gap-8" aria-label="Main">
+          <button
+            className="md:hidden"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label={t("Common.menu")}
+            aria-expanded={menuOpen}
           >
-            {siteConfig.logoText}
+            {menuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+          <Link href="/product-list" className={`${navLink} hidden md:block`}>
+            {t("Common.products")}
           </Link>
-          <div className="flex w-40 justify-end">
+          <Link href="/blog" className={`${navLink} hidden md:block`}>
+            {t("Common.blog")}
+          </Link>
+        </nav>
+
+        {/* centre: logo */}
+        <Link
+          href="/"
+          className="font-logo text-2xl font-medium tracking-[0.14em] text-brand-dark md:text-4xl"
+        >
+          {siteConfig.logoText}
+        </Link>
+
+        {/* right: search, user, language, cart */}
+        <div className="flex items-center justify-end gap-3 sm:gap-5">
+          <button
+            onClick={() => setSearchOpen((v) => !v)}
+            aria-label={t("Header.search")}
+            aria-expanded={searchOpen}
+            className="hidden text-ink transition-colors hover:text-brand md:block"
+          >
+            <Search size={20} />
+          </button>
+          <UserMenu />
+          <div className="hidden sm:block">
             <LanguageSwitcher />
           </div>
+          <button onClick={openCart} className="relative text-ink hover:text-brand" aria-label={t("Common.cart")}>
+            <ShoppingBag size={22} />
+            <span className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[0.7rem] font-semibold text-white">
+              {mounted ? count : 0}
+            </span>
+          </button>
         </div>
       </div>
 
-      {/* sticky navigation row */}
-      <div className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-        <div className="container-page flex h-16 items-center gap-4">
-          <div className="flex flex-1 items-center gap-8">
-            <button
-              className="md:hidden"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label={t("Common.menu")}
-            >
-              {menuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-            <Link href="/blog" className="hidden text-sm font-medium hover:text-brand md:block">
-              {t("Common.blog")}
-            </Link>
-            <Link href="/product-list" className="hidden text-sm font-medium hover:text-brand md:block">
+      {/* desktop search panel */}
+      {searchOpen && (
+        <div className="hidden border-t border-line/70 bg-cream py-4 md:block">
+          <div className="container-page mx-auto max-w-xl">{searchForm}</div>
+        </div>
+      )}
+
+      {/* mobile menu */}
+      {menuOpen && (
+        <div className="border-t border-line/70 bg-cream px-4 py-4 md:hidden">
+          <div className="mb-4">{searchForm}</div>
+          <div className="flex flex-col gap-3 text-sm font-medium">
+            <Link href="/product-list" onClick={() => setMenuOpen(false)}>
               {t("Common.products")}
             </Link>
-          </div>
-
-          <Link href="/" className={`${logoClass} text-xl tracking-[0.3em] md:hidden`}>
-            {siteConfig.logoText}
-          </Link>
-
-          <div className="hidden w-full max-w-md md:block">{searchForm}</div>
-
-          <div className="flex flex-1 items-center justify-end gap-4 sm:gap-5">
-            <button onClick={openCart} className="relative" aria-label={t("Common.cart")}>
-              <ShoppingBag size={22} />
-              <span className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-semibold text-white">
-                {mounted ? count : 0}
-              </span>
-            </button>
-            <UserMenu />
-            <div className="md:hidden">
+            <Link href="/blog" onClick={() => setMenuOpen(false)}>
+              {t("Common.blog")}
+            </Link>
+            <div className="sm:hidden">
               <LanguageSwitcher />
             </div>
           </div>
         </div>
-
-        {menuOpen && (
-          <div className="border-t border-line bg-white px-4 py-4 md:hidden">
-            <div className="mb-4">{searchForm}</div>
-            <div className="flex flex-col gap-3 text-sm font-medium">
-              <Link href="/product-list" onClick={() => setMenuOpen(false)}>
-                {t("Common.products")}
-              </Link>
-              <Link href="/blog" onClick={() => setMenuOpen(false)}>
-                {t("Common.blog")}
-              </Link>
-            </div>
-          </div>
-        )}
-      </div>
-    </>
+      )}
+    </header>
   );
 }

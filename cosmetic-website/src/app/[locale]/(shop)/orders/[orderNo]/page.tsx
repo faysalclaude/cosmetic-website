@@ -99,7 +99,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
       
       {showBank && (
         <section className="mb-8 rounded-3xl border-2 border-brand bg-white p-6 md:p-8">
-          <h2 className="mb-4 text-lg font-semibold">{t("bankInfo")}</h2>
+          <h2 className="mb-4 text-2xl">{t("bankInfo")}</h2>
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div>
               <dt className="text-muted">{t("bankName")}</dt>
@@ -126,9 +126,9 @@ export default async function OrderPage({ params, searchParams }: Props) {
         </section>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
-        <section className="rounded-3xl border border-line bg-white p-6">
-          <h2 className="mb-4 text-lg font-semibold">{t("items")}</h2>
+      <div className="grid gap-8 lg:grid-cols-[1fr_24rem]">
+        <section className="rounded-3xl border border-line bg-cream p-6">
+          <h2 className="mb-4 text-2xl">{t("items")}</h2>
           <ul className="divide-y divide-line">
             {order.order_items.map((i) => (
               <li key={i.id} className="flex items-center gap-4 py-4">
@@ -169,8 +169,8 @@ export default async function OrderPage({ params, searchParams }: Props) {
         </section>
 
         <div className="space-y-6">
-          <section className="rounded-3xl border border-line bg-white p-6 text-sm">
-            <h2 className="mb-3 text-lg font-semibold">{t("shippingTo")}</h2>
+          <section className="rounded-3xl border border-line bg-cream p-6 text-sm">
+            <h2 className="mb-3 text-2xl">{t("shippingTo")}</h2>
             <p className="font-medium">{order.recipient_name}</p>
             <p className="text-muted">{order.phone}</p>
             <p className="mt-2 text-muted">
@@ -184,8 +184,8 @@ export default async function OrderPage({ params, searchParams }: Props) {
             )}
           </section>
 
-          <section className="rounded-3xl border border-line bg-white p-6 text-sm">
-            <h2 className="mb-3 text-lg font-semibold">{t("payment")}</h2>
+          <section className="rounded-3xl border border-line bg-cream p-6 text-sm">
+            <h2 className="mb-3 text-2xl">{t("payment")}</h2>
             <p>{t(`method.${order.payment_method}`)}</p>
             <p className="mt-1 text-muted">{t(`paymentStatus.${order.payment_status}`)}</p>
           </section>

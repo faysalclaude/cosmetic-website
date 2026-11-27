@@ -1,16 +1,13 @@
 "use client";
 
-import {
-  motion,
-  useTransform,
-  type MotionValue,
-} from "framer-motion";
+import { motion, useTransform, type MotionValue } from "framer-motion";
+import { ensureContrast, mixHex } from "@/lib/color";
 import type { Palette } from "@/lib/palette";
 
 export type ShowcaseChapter = { title: string; body: string };
 
-type Props = {
-  progress: MotionValue<number>; // 0..1, from scroll or a timer
+export type StageProps = {
+  progress: MotionValue<number>; // 0..1 from scroll (storefront) or a timer (admin preview)
   palette: Palette;
   imageUrl?: string;
   name: string;
@@ -19,53 +16,70 @@ type Props = {
   onCta?: () => void;
 };
 
-const PARTICLES = Array.from({ length: 14 }, (_, i) => ({
-  left: (i * 37) % 100,
-  top: (i * 53) % 100,
-  size: 4 + ((i * 7) % 9),
-  delay: (i % 5) * 0.6,
-  duration: 5 + (i % 4),
-}));
-
-function Chapter({
+function ChapterText({
   index,
   total,
   chapter,
   progress,
+  accent,
 }: {
   index: number;
   total: number;
   chapter: ShowcaseChapter;
   progress: MotionValue<number>;
+  accent: string;
 }) {
   const from = index / total;
   const to = (index + 1) / total;
   const fade = (to - from) / 4;
+  const first = index === 0;
+  const last = index === total - 1;
+
   const opacity = useTransform(
     progress,
     [from, from + fade, to - fade, to],
-    [0, 1, 1, 0],
+    [first ? 1 : 0, 1, 1, last ? 1 : 0],
   );
-  const y = useTransform(progress, [from, from + fade, to - fade, to], [24, 0, 0, -24]);
-  const alignRight = index % 2 === 1;
+  const y = useTransform(
+    progress,
+    [from, from + fade, to - fade, to],
+    [first ? 0 : 24, 0, 0, last ? 0 : -24],
+  );
 
   return (
-    <motion.div
-      style={{ opacity, y }}
-      className={`pointer-events-none absolute inset-x-0 bottom-10 px-6 md:inset-y-0 md:flex md:items-center md:bottom-auto ${
-        alignRight ? "md:justify-end md:pr-[8vw]" : "md:justify-start md:pl-[8vw]"
-      }`}
-    >
-      <div className="max-w-sm text-center md:max-w-md md:text-left">
-        <p className="mb-2 text-xs font-semibold tracking-[0.3em] uppercase opacity-60">
-          {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-        </p>
-        <h3 className="text-3xl leading-tight font-bold md:text-5xl">
-          {chapter.title}
-        </h3>
-        <p className="mt-3 leading-relaxed opacity-75">{chapter.body}</p>
-      </div>
+    <motion.div style={{ opacity, y }} className="pointer-events-none absolute inset-0">
+      <p className="text-xs font-bold tracking-[0.3em]" style={{ color: accent }}>
+        {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+      </p>
+      <h3 className="font-display text-[clamp(1.75rem,5vw,3rem)] leading-tight font-medium">
+        {chapter.title}
+      </h3>
+      <p className="mt-4 max-w-md text-sm leading-relaxed text-muted @3xl:text-lg">
+        {chapter.body}
+      </p>
     </motion.div>
+  );
+}
+
+function Step({
+  index,
+  total,
+  progress,
+  accent,
+}: {
+  index: number;
+  total: number;
+  progress: MotionValue<number>;
+  accent: string;
+}) {
+  const scaleX = useTransform(progress, [index / total, (index + 1) / total], [0, 1]);
+  return (
+    <div className="h-1 flex-1 overflow-hidden rounded-full bg-black/10">
+      <motion.div
+        className="h-full origin-left rounded-full"
+        style={{ scaleX, background: accent }}
+      />
+    </div>
   );
 }
 
@@ -77,149 +91,105 @@ export default function ShowcaseStage({
   chapters,
   ctaLabel,
   onCta,
-}: Props) {
-  // Product motion tied to progress
-  const scale = useTransform(progress, [0, 0.35, 0.7, 1], [0.85, 1.25, 1.05, 1.3]);
-  const rotate = useTransform(progress, [0, 0.5, 1], [-6, 5, -3]);
-  const y = useTransform(progress, [0, 0.5, 1], [30, -20, 10]);
-  const glowScale = useTransform(progress, [0, 0.5, 1], [0.7, 1.4, 1.9]);
-  const glowOpacity = useTransform(progress, [0, 0.3, 1], [0.35, 0.8, 0.55]);
-  const bgShift = useTransform(progress, [0, 1], [0, 100]);
-  const ctaOpacity = useTransform(progress, [0.88, 0.97], [0, 1]);
-  const barScale = useTransform(progress, [0, 1], [0, 1]);
+}: StageProps) {
+  // text is always dark on a very light tint, so it is readable whatever the product colour is
+  const accent = ensureContrast(palette.accent);
+  const wash = mixHex(palette.accent, "#ffffff", 0.9);
+
+  const scale = useTransform(progress, [0, 0.5, 1], [0.92, 1.04, 1.1]);
+  const rotate = useTransform(progress, [0, 0.5, 1], [-3, 2, -2]);
+  const glowOpacity = useTransform(progress, [0, 1], [0.35, 0.7]);
+  const ctaOpacity = useTransform(progress, [0.82, 0.95], [0, 1]);
+  const ctaY = useTransform(progress, [0.82, 0.95], [12, 0]);
+  const ctaEvents = useTransform(progress, (v) => (v > 0.85 ? "auto" : "none"));
 
   return (
     <div
-      className="relative h-full w-full overflow-hidden"
-      style={{
-        background: `linear-gradient(160deg, ${palette.soft} 0%, ${palette.soft} 40%, ${palette.accent}33 100%)`,
-        color: palette.deep,
-      }}
+      className="@container relative h-full w-full overflow-hidden"
+      style={{ background: `linear-gradient(135deg, ${wash} 0%, #ffffff 75%)` }}
     >
-      {/* soft moving colour wash */}
-      <motion.div
-        style={{
-          x: bgShift,
-          background: `radial-gradient(circle at 30% 30%, ${palette.accent}40, transparent 55%)`,
-        }}
-        className="absolute -inset-1/4"
-      />
+      <div className="mx-auto grid h-full max-w-7xl grid-cols-2 items-center gap-6 px-6 @4xl:gap-12 @4xl:px-10">
+        {/* text side: fixed-size box, so the text can never leave the screen */}
+        <div className="relative z-10">
+          <div className="relative h-56 @3xl:h-72">
+            {chapters.map((c, i) => (
+              <ChapterText
+                key={c.title}
+                index={i}
+                total={chapters.length}
+                chapter={c}
+                progress={progress}
+                accent={accent}
+              />
+            ))}
+          </div>
 
-      {/* glow behind the product */}
-      <motion.div
-        style={{
-          scale: glowScale,
-          opacity: glowOpacity,
-          background: `radial-gradient(circle, ${palette.accent}, transparent 65%)`,
-        }}
-        className="absolute top-1/2 left-1/2 h-[60vmin] w-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
-      />
+          <div className="mt-6 flex max-w-md gap-2">
+            {chapters.map((c, i) => (
+              <Step key={c.title} index={i} total={chapters.length} progress={progress} accent={accent} />
+            ))}
+          </div>
 
-      {/* ripple rings (the 'drop' feel) */}
-      {[0, 1, 2].map((i) => (
-        <motion.span
-          key={i}
-          className="absolute top-[62%] left-1/2 rounded-full border"
-          style={{
-            borderColor: palette.accent,
-            width: "40vmin",
-            height: "12vmin",
-            x: "-50%",
-            y: "-50%",
-          }}
-          animate={{ scale: [0.4, 1.8], opacity: [0.7, 0] }}
-          transition={{
-            duration: 3.2,
-            repeat: Infinity,
-            delay: i * 1.05,
-            ease: "easeOut",
-          }}
-        />
-      ))}
-
-      {/* floating particles */}
-      {PARTICLES.map((p, i) => (
-        <motion.span
-          key={i}
-          className="absolute rounded-full"
-          style={{
-            left: `${p.left}%`,
-            top: `${p.top}%`,
-            width: p.size,
-            height: p.size,
-            background: palette.accent,
-            opacity: 0.35,
-          }}
-          animate={{ y: [0, -24, 0], opacity: [0.15, 0.5, 0.15] }}
-          transition={{
-            duration: p.duration,
-            repeat: Infinity,
-            delay: p.delay,
-            ease: "easeInOut",
-          }}
-        />
-      ))}
-
-      {/* the product */}
-      <motion.div
-        style={{ scale, rotate, y }}
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-      >
-        <motion.div
-          animate={{ y: [-8, 8, -8] }}
-          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-        >
-          {imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={imageUrl}
-              alt={name}
-              className="max-h-[52vh] w-auto max-w-[70vw] object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,0.25)]"
-            />
-          ) : (
-            <svg viewBox="0 0 120 200" className="h-[46vh] drop-shadow-xl" aria-label={name}>
-              <rect x="40" y="6" width="40" height="28" rx="6" fill={palette.deep} />
-              <rect x="28" y="32" width="64" height="152" rx="14" fill="#ffffff" stroke={palette.accent} strokeOpacity="0.4" strokeWidth="2" />
-              <rect x="38" y="82" width="44" height="56" rx="4" fill={palette.accent} />
-              <rect x="46" y="96" width="28" height="4" rx="2" fill="#ffffff" />
-              <rect x="46" y="106" width="20" height="4" rx="2" fill="#ffffff" opacity="0.7" />
-            </svg>
+          {ctaLabel && (
+            <motion.div
+              style={{ opacity: ctaOpacity, y: ctaY, pointerEvents: ctaEvents }}
+              className="mt-8"
+            >
+              <button
+                onClick={onCta}
+                className="rounded-full bg-ink px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-brand"
+              >
+                {ctaLabel}
+              </button>
+            </motion.div>
           )}
-        </motion.div>
-      </motion.div>
+        </div>
 
-      {/* chapters */}
-      {chapters.map((c, i) => (
-        <Chapter
-          key={c.title}
-          index={i}
-          total={chapters.length}
-          chapter={c}
-          progress={progress}
-        />
-      ))}
+        {/* product side */}
+        <div className="relative flex h-full items-center justify-center">
+          <motion.div
+            style={{
+              opacity: glowOpacity,
+              background: `radial-gradient(circle, ${palette.accent}66, transparent 65%)`,
+            }}
+            className="absolute top-1/2 left-1/2 aspect-square w-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
+          />
 
-      {/* final call to action */}
-      {ctaLabel && (
-        <motion.div
-          style={{ opacity: ctaOpacity }}
-          className="absolute inset-x-0 top-8 flex justify-center"
-        >
-          <button
-            onClick={onCta}
-            className="rounded-full px-8 py-3 text-sm font-semibold text-white shadow-lg"
-            style={{ background: palette.deep }}
-          >
-            {ctaLabel}
-          </button>
-        </motion.div>
-      )}
+          {[0, 1.2, 2.4].map((delay) => (
+            <motion.span
+              key={delay}
+              className="absolute top-1/2 left-1/2 aspect-square w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full border"
+              style={{ borderColor: accent }}
+              animate={{ scale: [0.7, 1.3], opacity: [0.45, 0] }}
+              transition={{ duration: 3.6, repeat: Infinity, delay, ease: "easeOut" }}
+            />
+          ))}
 
-      {/* progress bar */}
-      <motion.div
-        style={{ scaleX: barScale, background: palette.accent }}
-        className="absolute bottom-0 left-0 h-1 w-full origin-left"
-      />
+          <motion.div style={{ scale, rotate }} className="relative z-10">
+            <motion.div
+              animate={{ y: [-8, 8, -8] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            >
+              {imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={imageUrl}
+                  alt={name}
+                  className="max-h-[44vh] w-auto max-w-full object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,0.22)] @3xl:max-h-[52svh]"
+                />
+              ) : (
+                <svg viewBox="0 0 120 200" className="h-[46svh] drop-shadow-xl" aria-label={name}>
+                  <rect x="40" y="6" width="40" height="28" rx="6" fill={palette.deep} />
+                  <rect x="28" y="32" width="64" height="152" rx="14" fill="#ffffff" stroke={accent} strokeOpacity="0.4" strokeWidth="2" />
+                  <rect x="38" y="82" width="44" height="56" rx="4" fill={accent} />
+                  <rect x="46" y="96" width="28" height="4" rx="2" fill="#ffffff" />
+                  <rect x="46" y="106" width="20" height="4" rx="2" fill="#ffffff" opacity="0.7" />
+                </svg>
+              )}
+            </motion.div>
+          </motion.div>
+        </div>
+      </div>
     </div>
   );
 }

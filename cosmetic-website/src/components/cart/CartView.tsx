@@ -40,10 +40,10 @@ export default function CartView() {
 
   return (
     <div className="container-page py-10">
-      <h1 className="mb-8 text-3xl font-bold tracking-tight">{t("title")}</h1>
+      <h1 className="mb-8 text-[clamp(2rem,4.5vw,3rem)]">{t("title")}</h1>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
-        <ul className="divide-y divide-line rounded-3xl border border-line bg-white">
+      <div className="grid gap-10 lg:grid-cols-[1fr_24rem]">
+        <ul className="divide-y divide-line rounded-3xl border border-line bg-cream">
           {list.map(({ product, qty }) => {
             const name = loc(product.name, locale);
             return (
@@ -105,7 +105,7 @@ export default function CartView() {
           })}
         </ul>
 
-        <aside className="h-fit rounded-3xl border border-line bg-white p-6 lg:sticky lg:top-24">
+        <aside className="h-fit rounded-3xl border border-line bg-cream p-6 lg:sticky lg:top-24">
           <h2 className="mb-5 text-lg font-semibold">{t("summary")}</h2>
 
           <div className="mb-5 rounded-2xl bg-brand-soft p-4 text-sm">

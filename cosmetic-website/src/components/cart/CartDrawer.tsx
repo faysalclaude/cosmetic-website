@@ -26,7 +26,7 @@ export default function CartDrawer() {
         }`}
       />
       <aside
-        className={`fixed top-0 right-0 z-50 flex h-full w-full max-w-md flex-col bg-white shadow-2xl transition-transform duration-300 ${
+        className={`fixed top-0 right-0 z-50 flex h-full w-full max-w-md flex-col bg-cream shadow-2xl transition-transform duration-300 ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
         aria-hidden={!isOpen}
@@ -109,7 +109,7 @@ export default function CartDrawer() {
               <Link
                 href="/cart-list"
                 onClick={close}
-                className="block rounded-full border border-ink py-3 text-center text-sm font-medium"
+                className="block rounded-full border border-brand py-3 text-center text-sm font-medium text-brand"
               >
                 {t("viewCart")}
               </Link>

@@ -221,12 +221,12 @@ export default function CheckoutForm() {
 
   return (
     <form onSubmit={onSubmit} className="container-page py-10">
-      <h1 className="mb-8 text-3xl font-bold tracking-tight">{t("title")}</h1>
+      <h1 className="mb-8 text-[clamp(2rem,4.5vw,3rem)]">{t("title")}</h1>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_400px]">
+      <div className="grid gap-10 lg:grid-cols-[1fr_25rem]">
         <div className="space-y-8">
-          <section className="rounded-3xl border border-line bg-white p-6 md:p-8">
-            <h2 className="mb-6 text-lg font-semibold">{t("shippingInfo")}</h2>
+          <section className="rounded-3xl border border-line bg-cream p-6 md:p-8">
+            <h2 className="mb-6 text-2xl">{t("shippingInfo")}</h2>
             <div className="grid gap-5 md:grid-cols-2">
               <label className="block text-sm font-medium">
                 {t("recipient")}
@@ -264,7 +264,7 @@ export default function CheckoutForm() {
                   <button
                     type="button"
                     onClick={searchAddress}
-                    className="rounded-xl border border-ink px-5 text-sm font-semibold hover:bg-ink hover:text-white"
+                    className="rounded-xl border border-brand px-5 text-sm font-semibold text-brand hover:bg-brand hover:text-white"
                   >
                     {t("searchAddress")}
                   </button>
@@ -301,8 +301,8 @@ export default function CheckoutForm() {
             </div>
           </section>
 
-          <section className="rounded-3xl border border-line bg-white p-6 md:p-8">
-            <h2 className="mb-6 text-lg font-semibold">{t("payment")}</h2>
+          <section className="rounded-3xl border border-line bg-cream p-6 md:p-8">
+            <h2 className="mb-6 text-2xl">{t("payment")}</h2>
             <div className="space-y-3">
               {METHODS.map((m) => {
                 const enabled = isEnabled(m.id);
@@ -356,8 +356,8 @@ export default function CheckoutForm() {
           </section>
         </div>
 
-        <aside className="h-fit rounded-3xl border border-line bg-white p-6 lg:sticky lg:top-24">
-          <h2 className="mb-5 text-lg font-semibold">{t("summary")}</h2>
+        <aside className="h-fit rounded-3xl border border-line bg-cream p-6 lg:sticky lg:top-24">
+          <h2 className="mb-5 text-2xl">{t("summary")}</h2>
 
           <ul className="mb-5 divide-y divide-line">
             {list.map(({ product, qty }) => (

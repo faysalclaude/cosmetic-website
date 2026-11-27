@@ -205,7 +205,7 @@ Problems met
 Notes
 • Admin nav shows Products and Orders as "soon" until Phases 6 and 7.
 • Vercel also needs SUPABASE_SERVICE_ROLE_KEY. Email confirmation is still off (demo).
-12. Phase 6 – Admin Product Manager on the website (In progress)
+12. Phase 6 – Admin Product Manager on the website (Done)
 Goal: the admin adds, edits, hides and deletes products, uploads images and publishes the Studio animation from pages of the website. The Supabase dashboard is never used by the admin.
 Delivered in two parts
 • 6A: /admin/products list (hide or show, edit, delete), /admin/products/new and /admin/products/[id] forms with all text fields in Korean and English, category, price, compare-at price, stock, colours, NEW badge, visibility and sort order.
@@ -218,4 +218,146 @@ Decisions
 • Images (6B) go straight from the browser to Supabase Storage through signed upload URLs created by an admin-only server action. This avoids server request size limits. Images are shrunk in the browser first.
 • Orders will keep a snapshot of the product name and price and a nullable product reference, so deleting a product never breaks old orders (Phase 7).
 • The admin Orders page stays a placeholder until Phase 7, because orders do not exist before checkout.
+Part 6A – Done. The owner confirmed that the product list, create, edit, hide, show and delete all work and that changes appear on the storefront at once.
+What 6A built
+• src/types/admin.ts, src/lib/validation/product.ts (zod, English messages), src/lib/data/admin-products.ts (getAdminProducts, getAdminProduct, getCategoryOptions, toFormValues), src/lib/actions/products.ts (create, update, toggle, delete; each starts with assertAdmin(); revalidatePath("/", "layout") after writes). assertAdmin() was added to src/lib/auth.ts.
+• src/components/admin/ProductForm.tsx and ProductRowActions.tsx; pages /admin/products, /admin/products/new, /admin/products/[id]; Products enabled in AdminNav.
+Lessons
+• React 19 resets an uncontrolled form after an action, which would wipe typed values after a validation error. The form therefore submits manually with formAction(new FormData(form)) inside onSubmit.
+• The edit page passes key={JSON.stringify(initial)} so the form remounts with fresh values after a save.
+Part 6B – Done: real images and the Studio inside the product page
+• Admin uploads several real photos on the edit page. Each photo is shrunk and converted to WebP in the browser, uploaded straight to Supabase Storage through a signed upload URL (admin-only server action), then registered in product_images. Limit: 8 images per product. Reorder, make main, delete (the storage file is removed too).
+• Option "remove plain background" (on by default) uses the free Studio algorithm, so the product floats on the tinted card. The admin can switch it off.
+• Colour matching: when the first image is uploaded, the product tint and accent are set from the photo automatically. A button repeats this for the current main image.
+• The Studio runs inside the product page: photo, background removal (Studio or AI mode), detected colours (editable), live preview, then Save draft or Approve and publish. An approved showcase appears on the product page and on the Home page; it can be unpublished or removed.
+• New files: src/lib/storage.ts, src/lib/image-utils.ts, src/lib/upload.ts, src/lib/actions/product-media.ts, src/components/admin/ProductImages.tsx, ProductStudio.tsx. palette.ts gained extractPaletteStrict. Deleting a product now also deletes its storage files.
+6B verified by the owner: photos upload from the admin page, the background is removed, product colours follow the photo, and the Studio animation can be saved as a draft or approved and then appears on the storefront.
+Bug found after 6B (Phase 3 leftover): the product page crashed with Cannot read properties of undefined (reading 'freeOver') because siteConfig.shipping was never added to src/lib/site.ts (Phase 3, Step 1). Fix: add shipping: { fee: 3000, freeOver: 50000 } to siteConfig. Lesson: when a step lists small edits to existing files, verify each one with Select-String.
+Part 6C – Done: categories managed by the admin
+• /admin/categories: add, rename (Korean and English), reorder and delete categories. A category that still has products cannot be deleted.
+• The storefront filter and the card label read categories from the database, and /product-list?category=<id> shows only that category. SEO-friendly category pages are considered after that.
+6C verified by the owner. Phase 6 is complete: the admin manages products, images, the Studio animation and categories entirely from the website.
+What 6C built
+• SQL: categories gained description_ko and description_en; ids were renamed to clean URLs (skin-care, hair-care, makeup) by inserting new rows, moving the products, and deleting the old rows.
+• Admin: /admin/categories (CategoryManager: add, rename, describe, reorder, delete), src/lib/actions/categories.ts, getAdminCategories. A category that still has products cannot be deleted. The address (id) is chosen once and then locked. The product form no longer has Area fields; a product's card label now comes from its category name (products.ts embeds categories(name_ko, name_en)).
+• Storefront: src/lib/data/categories.ts, /category/[id] pages with their own SEO metadata and static params, CategoryStrip on Home, a category list with counts in the product list sidebar (links, so every category has its own address), and the card and detail labels link to the category. Category is now a plain string type and CategoryInfo was added.
+Lessons: the first CategoryManager draft contained a stray empty script block; the full file was re-sent and verified with Select-String. The category page and the product list share ProductListView.
+13. Phase 7 – Checkout, orders and payments (Done)
+Goal: a logged-in customer places an order and pays; the admin sees the order and moves it through its stages.
+Delivered in two parts
+• 7A: checkout form with Korean address search (Daum Postcode), order creation with bank transfer, a customer order page (/orders/[orderNo]), the order list in My Page, and in the admin an Orders list and detail page with status changes and a tracking number. Card, Toss, Kakao and Naver appear as coming soon.
+• 7B: PortOne V2 sandbox for Toss Pay, Kakao Pay, Naver Pay and card, with server-side payment verification and a webhook. This needs a PortOne test account and store; the owner creates it when 7B starts.
+Decisions for 7A
+• Orders require login for now. Guest checkout can be added later.
+• The browser sends only product ids and quantities. Prices, stock and shipping are decided on the server inside the SQL function place_order, which locks the product rows, checks stock, decrements it, writes the order with item snapshots (name, image, unit price) and returns the order number. Only the service role may execute it.
+• The shipping rule (3,000 KRW, free from 50,000 KRW) comes from siteConfig.shipping and is passed into the function by trusted server code.
+• Order number format BMYYMMDD-00001 (Seoul date plus a sequence).
+• Statuses: pending, awaiting_deposit, paid, preparing, shipped, delivered, cancelled, refunded. Allowed moves: pending or awaiting deposit to paid or cancelled; paid to preparing or refunded; preparing to shipped or refunded; shipped to delivered or refunded; delivered to refunded. Cancelling or refunding restocks the items through the SQL function set_order_status, which also refuses any change to a closed order.
+• Row-level security: a customer reads only their own orders; an admin reads all; nobody writes from the browser. All writes are server actions using the secret-key client, and admin actions call assertAdmin() first.
+• Bank details and the deposit deadline shown to customers are demo values in siteConfig.bank and the message files; the client replaces them at handover.
+• Order pages are noindex.
+Part 7A – Done. The owner tested the whole flow: checkout, a bank transfer order, the customer order page, the order list in My Page, and the admin Orders pages with every status change, tracking number and restocking on cancel.
+What 7A built
+• SQL: tables orders and order_items, sequence order_seq, functions place_order and set_order_status (service role only), RLS read policies.
+• src/lib/orders.ts (statuses, allowed moves, labels), src/lib/validation/checkout.ts, src/lib/actions/orders.ts (placeOrderAction), src/lib/actions/admin-orders.ts, src/lib/data/orders.ts, src/lib/format.ts (formatDateTimeLocale), siteConfig.bank (demo bank details).
+• Customer: CheckoutForm with Daum address search, /checkout, /orders/[orderNo] (status steps, bank instructions, tracking), My Page order list, StatusBadge.
+• Admin: /admin/orders with status tabs, /admin/orders/[id] with AdminOrderActions; Orders enabled in AdminNav.
+• Message blocks Checkout and Order (Korean and English).
+Part 7B – Done: online payments with PortOne V2 (sandbox)
+• Methods: Toss Pay, Kakao Pay, Naver Pay and card. A method appears as available only when its channel key variable is set, so methods can be switched on one at a time.
+• Flow: the order is created first (status pending, stock reserved), then the browser opens the PortOne payment window with a payment id made of the order number, an underscore and a random part. The server then asks PortOne directly (getPayment): the payment must be PAID, in KRW, and the amount must equal the order total. Only then does the SQL function mark_order_paid move the order to paid. The browser never decides that a payment succeeded.
+• A webhook at /api/portone/webhook (signature checked with the webhook secret) does the same verification, so an order is still marked paid if the customer closes the window after paying. It needs the public Vercel address, so it does not run on localhost.
+• A customer whose payment failed or was cancelled can press Pay now on the order page. An admin can cancel a pending order, which restocks it. Automatic expiry of old unpaid orders is not built yet.
+• Refunds: marking an online-paid order as refunded in the admin first calls PortOne cancelPayment, so the money goes back; only then does the order change status and restock. Bank transfer refunds stay manual.
+• SQL: orders gains payment_id (unique) and paid_at; the function mark_order_paid is idempotent.
+• Variables: NEXT_PUBLIC_PORTONE_STORE_ID, NEXT_PUBLIC_PORTONE_CHANNEL_KEY_KAKAO, _TOSS, _NAVER, _CARD, and the server-only PORTONE_API_SECRET and PORTONE_WEBHOOK_SECRET.
+• The owner creates a PortOne test account, a store and test channels. No real money is used in test mode; live keys come from the Korean client at handover.
+7B verified by the owner on localhost. Online payments work in PortOne test mode. The Vercel-side work (environment variables, webhook address and secret) was deliberately postponed to the go-live step; see section 14.
+What 7B built
+• npm packages @portone/browser-sdk and @portone/server-sdk.
+• src/lib/payment.ts (browser: channel keys per method, requestOnlinePayment, the browser SDK is loaded on demand), src/lib/payment-server.ts (server only: verifyAndMarkPaid, cancelOnlinePayment), src/lib/actions/payment.ts (confirmPaymentAction), src/app/api/portone/webhook/route.ts.
+• placeOrderAction now accepts the online methods only when their channel key is set, and returns the total. setOrderStatusAction refunds through PortOne before it changes the order.
+• UI: CheckoutForm (method selection, opens the payment window), PayNowButton on the order page, PaymentComplete page at /payment/complete.
+• SQL: orders.payment_id (unique), orders.paid_at, function mark_order_paid (idempotent).
+• Known gap: unpaid pending online orders are not expired automatically yet (planned in Phase 8C); the admin can cancel them by hand.
+14. Vercel go-live checklist (postponed by the owner until the end)
+Nothing below is needed while working on localhost. It is done once, at the end, in this order:
+1.  Vercel environment variables (Production, Preview and Development), then redeploy because NEXT_PUBLIC_ values are fixed at build time: NEXT_PUBLIC_SITE_URL (the real address), NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_PORTONE_STORE_ID, NEXT_PUBLIC_PORTONE_CHANNEL_KEY_CARD, _KAKAO, _TOSS, _NAVER, PORTONE_API_SECRET, PORTONE_WEBHOOK_SECRET.
+2.  Supabase Auth, URL Configuration: set the Site URL to the live address and add the live address followed by /** to the Redirect URLs.
+3.  Supabase Auth, Email: turn Confirm email back on, set up a custom SMTP sender (the built-in sender allows only a few emails per hour) and write Korean email templates.
+4.  PortOne console: set the webhook address to the live address followed by /api/portone/webhook and copy the webhook secret into Vercel. Test one payment on the live site and check the webhook log.
+5.  Domain: connect the custom domain in Vercel, update NEXT_PUBLIC_SITE_URL, and update the Supabase and PortOne addresses.
+6.  Search engines: register the site in Naver Search Advisor and Google Search Console, submit sitemap.xml, and add the verification codes.
+7.  Handover items from the Korean client: real business details in src/lib/site.ts (company, representative, business and mail-order numbers, address, phone), real bank account, final Terms, Privacy and Refund text, real product photos and prices, live PortOne keys under their own licence.
+8.  Final checks: run the QA list, check Lighthouse on the live site, make sure no secret is in Git, and review the Supabase and Vercel plan limits.
+15. Phase 8 – Blog, pages, SEO and quality (Done)
+• 8A: Blog. Posts are written by the admin on the website (Korean and English, Markdown text, cover image, publish or draft). Public /blog and /blog/[slug] with SEO and BlogPosting data; Home shows the latest posts.
+• 8B: Contact form (saved in the database and read by the admin), FAQ, Terms, Privacy, Return and Refund, Shop by Country.
+• 8C: sitemap.xml, robots.txt, organisation and website structured data, a proper 404 page, order cards on the admin Dashboard, automatic cancellation of old unpaid orders, accessibility and performance pass.
+Part 8A – Done. The owner confirmed the Blog works end to end.
+• SQL: table blog_posts (Korean and English fields, cover image, draft or published, published_at), RLS that lets the public read only published posts, three original demo posts.
+• Packages react-markdown and @tailwindcss/typography (@plugin line in globals.css).
+• Admin: /admin/blog list, /admin/blog/new, /admin/blog/[id] (BlogForm with Markdown preview and cover upload straight to Storage through a signed URL, BlogRowActions), actions in src/lib/actions/blog.ts (a cover must be one of our own uploaded blog files; the slug is locked after creation; the old cover file is removed when replaced or when the post is deleted).
+• Public: /blog, /blog/[slug] (SEO metadata, hreflang, BlogPosting structured data, related posts), BlogCard, Markdown, Home BlogPreview now reads the database. src/lib/products.ts (old demo data) was deleted.
+• Known detail: a cover that is uploaded in the form and then replaced before saving leaves an unused file in Storage; this is minor and can be cleaned later.
+Part 8B – Done (after one fix). Contact, FAQ, Terms, Privacy, Return and Refund and Shop by Country work; the owner confirmed everything except the FAQ, which is fixed below.
+• SQL: tables site_pages (five pages with demo text, public read) and contact_messages (no public policy; only the server writes and reads).
+• Public: SitePage and siteMetadata (generic page with SEO), FaqPage (accordion plus FAQPage structured data), parseFaq, src/lib/seo.ts (pageMetadata, stripMarkdown), ContactForm (spam trap field, 5 messages per hour per address, consent checkbox), /contact-us.
+• Admin: Pages (/admin/pages, PageForm, MarkdownField), Messages (/admin/messages, mark read, reply by email, delete), a Dashboard with eight cards.
+• Legal texts are demo templates; the Korean client must supply the real ones and have them reviewed.
+Bug found: after the admin saved the FAQ in the editor, the public FAQ showed no questions while the editor still showed them. Cause: browsers send text areas with Windows line endings (CR LF), and the FAQ parser did not recognise a heading that ended with a carriage return. Fix: the parser now accepts CR LF, accepts two to four hash marks, and the page shows the plain text if no question is found; the save action converts line endings to LF.
+Part 8C – Done. The owner pushed it to GitHub after fixing a JSON mistake in the message files (a trailing comma after the last item of a block).
+• src/app/sitemap.ts (both languages, with alternates, products, categories, blog posts) and src/app/robots.ts (admin, API, checkout, My Page, orders, payment, login and register pages are excluded).
+• Organization and WebSite structured data and a skip-to-content link in the shop layout; Home has its own title and description; pageMetadata adds x-default.
+• 404 pages: one inside the shop layout (with header and footer), one plain page for the admin area, and a catch-all route so unknown addresses show the shop 404.
+• SQL function cancel_stale_orders (unpaid online orders after 2 hours, bank transfer orders without deposit after 72 hours, items go back in stock) and an admin button on the Orders page. An optional hourly schedule through pg_cron was offered.
+• The public /studio prototype and src/lib/showcase-store.ts were deleted; HomeShowcase now shows a showcase only when the admin has approved one.
+• FAQ line-ending fix and message-file validation commands (a Node one-liner that parses both JSON files and lists missing keys).
+Lesson: when a step asks to add lines at the end of a JSON block, the last line must not end with a comma. Validate with the Node one-liner before starting the server.
+16. Phase 9 – Go-live on Vercel (In progress)
+All feature phases (0 to 8) are finished. This phase publishes the demo and checks it on the live address. It follows the checklist in section 14.
+Order of work
+1.  Local pre-flight: npm run build passes, the working tree is clean, no secret file is tracked by Git.
+2.  Merge the working branch into main (Vercel's production branch).
+3.  Vercel environment variables, then a fresh deployment. The first builds on Vercel may have failed since Phase 4 because the variables were missing; that is expected and is fixed here.
+4.  Supabase Auth URL settings (site address and redirect addresses).
+5.  Live test: browse, register, log in, bank transfer order, admin, blog, contact.
+6.  PortOne: webhook address and secret, then one live-site test payment.
+7.  Lighthouse on the live address; fix the weak spots.
+8.  Before the handover: remove test data, set the real business details, and follow the remaining items of section 14.
+Facts to remember
+• Local and live use the same Supabase project, so test orders and messages made locally also appear live. A cleanup script is prepared for the handover.
+• Email confirmation stays off for the demo; it is switched on, with a custom sender, before real customers use the site.
+• NEXT_PUBLIC_ values are fixed at build time, so every change to them needs a redeploy.
 (This section is completed when the phase is finished.)
+17. Phase 9 result and Phase 10 – Redesign and responsive polish (In progress)
+Phase 9 result. The site is live at https://cosmetic-website-lilac.vercel.app. Lessons: the Git repository root is D:\Cosmetic website korea while the Next.js app lives in cosmetic-website, so Vercel needs Root Directory cosmetic-website; PowerShell paths that contain [locale] need -LiteralPath; npm run build locally catches the same errors Vercel would (a leftover /studio page and one TypeScript cast were found this way); the Supabase integration in Vercel adds extra variables that our code does not use; SUPABASE_SERVICE_ROLE_KEY and PORTONE_API_SECRET must be present and marked Sensitive; the Supabase Site URL and Redirect URLs must contain the live address. The owner confirmed that everything works on the live site. PortOne webhook and the live payment test are still open.
+Why Phase 10. The owner wants every page to look more beautiful and to work on laptops, desktops and phones. A concrete problem was found on the Home page: the scroll animation section moved the product only slightly, its text was hard to see or ended up above or below the screen, and its blue background (taken from the photo) did not match the brand.
+Diagnosis of the Home animation
+• Text colour and background came from the colours detected in the photo, so contrast was not guaranteed.
+• Everything lived inside one pinned full-height stage that sits under the sticky header; on short laptop screens and on phones the text fell outside the visible area.
+• Fix: the background is always a very light tint of the product colour, text is always dark ink, the text box has a fixed size, the pinned layout is used only on large screens (two columns: text on the left, product on the right), and phones and tablets get a stacked layout without scroll pinning.
+Design direction (brand colours stay)
+• Raspberry #a40c4c and pink #e81c68 for accents, charcoal #202428 for text, soft cream and blush surfaces, Pretendard type, large calm headings with a small uppercase label above them, generous spacing, rounded cards with soft shadows, subtle motion only, and a trust strip (shipping, payment, returns).
+• Responsive targets: 360 and 390 px phones, 768 px tablets, 1024 and 1366 px laptops, 1920 px desktops. Checked with the browser device toolbar and a real phone.
+Parts
+• 10A: design foundations and the Home page (hero, trust strip, category cards, product section, rebuilt scroll story, journal).
+• 10B: product list, product detail, cart, checkout and order pages; header and footer on small screens.
+• 10C: login and register, blog, static pages, My Page, admin tables on small screens, then a full cross-device QA pass and Lighthouse.
+
+13. Phase 9 – Design v3: sage and ivory palette, new Home, fluid sizing (Done)
+Goal: restyle the whole site after the new reference image and make the top tab editable by the admin.
+
+What was built
+• Colour panel: tokens in src/app/globals.css (brand, brand-dark, brand-soft, cream, sand, ink, muted, line, gold, gold-line). All pages use the tokens, so one edit re-themes the site.
+• Fonts: Cormorant Garamond for headings and logo (Korean headings use Noto Sans KR). Tighter word spacing. Font variables are set on <html> in [locale]/layout.tsx.
+• Fluid sizing: html font-size uses clamp() so every rem value scales with the screen. Hero and sections use svh, vw, % and clamp, no fixed px heights.
+• Top scrolling tab: AnnouncementBar + Marquee. Text is stored in the Supabase table site_settings (key "announcement", value_ko, value_en). Admin edits it at /admin/announcement ("Top tab"). Korean visitors see the Korean text, English visitors the English text. Empty text hides the tab. The table needs RLS: public read, writes only through the service role.
+• Hero: HeroSlider shows every active product (photo right, hero title / name / summary / price left), auto change every 5.5 s, arrows, dots, swipe, hover pause. Hero title is the big title and falls back to the product name.
+• Product cards: ivory card, round badge, serif name, short details, price, add to cart. Grid is 1 column on phone, 2 on tablet, 3 on desktop (Home, product list, related products, blog).
+• Home: Hero, categories, featured products, where to buy, latest blog post (one featured card). The scroll showcase was removed from Home (it still exists on the product detail page).
+• Other pages (product list, detail, cart, checkout, login, my page, orders, contact, cart drawer, blog, 404): cream cards, serif headings, sage buttons, px widths changed to rem.
+
+Notes
+• SQL for site_settings must also be run on the production Supabase project before deploying.
+• Blog on Home shows one post; a slider can be added later.

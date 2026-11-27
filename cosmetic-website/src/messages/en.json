@@ -38,7 +38,19 @@
     "viewAll": "View all",
     "categoriesTitle": "Shop by category",
     "metaTitle": "Bella Maru | Skincare for your skin concerns",
-    "metaDescription": "Discover clinical skincare products formulated for your skin concerns."
+    "metaDescription": "Discover clinical skincare products formulated for your skin concerns.",
+    "shopAll": "Shop all",
+    "trustShipping": "Free shipping over {amount}",
+    "trustPayment": "Secure payment",
+    "trustReturns": "7-day returns",
+    "trustClinical": "Clinical formulas",
+    "featuredEyebrow": "BEST SELLERS",
+    "categoriesEyebrow": "CATEGORIES",
+    "blogEyebrow": "JOURNAL",
+    "productsCount": "{count} products",
+    "heroCta": "EXPLORE PRODUCT",
+    "readMore": "Read more",
+    "explore": "Explore"
   },
   "Footer": {
     "connected": "connected with Bellamaru",

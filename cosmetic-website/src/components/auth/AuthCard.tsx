@@ -27,8 +27,8 @@ type Props = {
 export default function AuthCard({ title, subtitle, children, footer }: Props) {
   return (
     <div className="container-page flex justify-center py-16">
-      <div className="w-full max-w-md rounded-3xl border border-line bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+      <div className="w-full max-w-md rounded-3xl border border-line bg-cream p-8 shadow-sm">
+        <h1 className="text-3xl">{title}</h1>
         {subtitle && <p className="mt-2 text-sm text-muted">{subtitle}</p>}
         <div className="mt-8">{children}</div>
         {footer && (

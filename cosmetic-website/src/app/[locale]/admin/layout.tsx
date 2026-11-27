@@ -17,8 +17,8 @@ export default async function AdminLayout({
   const profile = await requireAdmin();
 
   return (
-    <div className="min-h-screen bg-cream lg:flex">
-      <aside className="border-b border-line bg-white p-5 lg:min-h-screen lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0">
+    <div className="min-h-svh bg-cream lg:flex">
+      <aside className="border-b border-line bg-white p-5 lg:min-h-svh lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0">
         <Link href="/" className="font-serif text-lg font-semibold tracking-[0.3em] text-brand-dark">
           BELLAMARU
         </Link>

@@ -87,7 +87,7 @@ export default async function EditProductPage({ params }: { params: Params }) {
                   imageUrl: showcase.image_url,
                   accent: showcase.accent ?? row.accent,
                   soft: showcase.soft ?? row.tint,
-                  deep: showcase.deep ?? "#4a0a25",
+                  deep: showcase.deep ?? "#2f4034",
                   isApproved: showcase.is_approved,
                 }
               : null

@@ -38,7 +38,19 @@
     "viewAll": "전체 보기",
     "categoriesTitle": "카테고리별 쇼핑",
     "metaTitle": "벨라마루 | 피부 고민에 맞춘 스킨케어",
-    "metaDescription": "피부 고민에 맞춘 임상 처방 스킨케어 제품을 만나보세요."
+    "metaDescription": "피부 고민에 맞춘 임상 처방 스킨케어 제품을 만나보세요.",
+        "shopAll": "전체 제품 보기",
+    "trustShipping": "{amount} 이상 무료배송",
+    "trustPayment": "안전한 결제",
+    "trustReturns": "7일 이내 교환·반품",
+    "trustClinical": "임상 처방 스킨케어",
+    "featuredEyebrow": "BEST",
+    "categoriesEyebrow": "CATEGORY",
+    "heroCta": "제품 보기",
+    "readMore": "자세히 읽기",
+    "blogEyebrow": "JOURNAL",
+    "productsCount": "{count}개 제품",
+    "explore": "둘러보기"
   },
   "Footer": {
     "connected": "벨라마루와 함께하세요",
