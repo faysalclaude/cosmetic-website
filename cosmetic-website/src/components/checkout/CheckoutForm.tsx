@@ -258,7 +258,7 @@ export default function CheckoutForm() {
                     value={postcode}
                     readOnly
                     placeholder="00000"
-                    className={`${inputClass} !mt-0 max-w-40`}
+                    className={`${inputClass} mt-0! max-w-40`}
                     required
                   />
                   <button
